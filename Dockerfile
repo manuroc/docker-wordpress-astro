@@ -65,10 +65,11 @@ COPY config/php.ini /etc/php85/conf.d/zzz_custom.ini
 # Configure supervisord
 COPY config/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
-# wp-content volume
+# volumes
 VOLUME /var/www/wp-content
+VOLUME /var/www/database
 WORKDIR /var/www/wp-content
-RUN chown -R nobody:nobody /var/www
+RUN mkdir -p /var/www/database && chown -R nobody:nobody /var/www
 
 # WordPress
 ENV WORDPRESS_VERSION=7.0

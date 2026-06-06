@@ -17,6 +17,7 @@ This document tracks the steps taken to transform the base `docker-wordpress-sql
 - Added `unzip` to the `apk` packages.
 - Added automated download and extraction of the **WPGraphQL** plugin during the image build.
 - **Plugin Updates:** Updated `sqlite-database-integration` to `v2.2.23`. Switched object caching to the more stable **ATEC Cache APCu** plugin (`v2.3.75`). Both plugins are configured to automatically install their respective `db.php` and `object-cache.php` drop-ins into `wp-content/` during the build so they are active out-of-the-box.
+- **Security Hardening (Database):** The SQLite database file has been moved from `wp-content/database/` to a dedicated secure directory at `/var/www/database/`, which is outside the public web root. This is enforced via the `DB_DIR` constant in `wp-config.php`. A separate Docker volume (`db-data`) has been added to persist this directory.
 - **Aggressive File Deletion:** Added `RUN` commands to permanently delete default themes (`twentytwenty*`), default plugins (`hello.php`, `akismet`), and unnecessary core root files (`readme.html`, `license.txt`, `wp-config-sample.php`, `xmlrpc.php`).
 
 ### 2. The "Headless" Theme

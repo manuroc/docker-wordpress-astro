@@ -3,6 +3,7 @@ services:
     build: ./
     volumes:
       - "site-data:/var/www/wp-content"
+      - "db-data:/var/www/database"
     ports:
       - "8123:80"
     environment:
@@ -25,6 +26,7 @@ services:
       
 volumes:
   site-data:
+  db-data:
 
 networks:
   default:
