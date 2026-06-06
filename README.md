@@ -1,70 +1,46 @@
-# Headless WordPress Docker Container
+# Docker WordPress Astro
 
-Lightweight, headless WordPress container with WPGraphQL, Nginx 1.28 & PHP-FPM 8.5 based on Alpine Linux.
+A lightweight, containerized headless WordPress environment using Astro. This project provides a self-contained stack with a decoupled frontend and backend.
 
-Designed as an API-first backend, this container strips out default frontend themes and bloat (emojis, XML-RPC, RSS), redirecting all root traffic to `/wp-admin`. It uses WPGraphQL to provide a robust API for modern JavaScript frontends.
+## Architecture
 
-Uses SQLite for database storage for speed and portability. No separate MySQL or MariaDB container necessary.
+*   **Docker Base:** An optimized, small-footprint container based on Alpine Linux running Nginx 1.28 and PHP-FPM 8.5.
+*   **WordPress (Backend):** Uses an SQLite drop-in rather than a standalone MySQL database container, making the environment highly portable.
+*   **Astro (Frontend):** A server-side rendered (SSR) frontend running on Node.js 22, pulling data dynamically via WPGraphQL.
 
-Extra PHP extensions have also been added for performance, such as APCu. For portable setups (which benefit from the SQLite database), it is recommended to use an SQLite-based permanent object cache as well via the appropriate Wordpress plugin (installed here too).
+## Included Configuration
 
-_WordPress version currently installed:_ **7.0**
+The WordPress backend comes pre-configured for headless operation:
+*   **WPGraphQL & JWT Authentication:** Exposes the GraphQL API and allows the Astro frontend to securely fetch draft content for live previews.
+*   **Headless Routing:** Custom MU-Plugins automatically redirect standard WordPress permalinks and Gutenberg preview buttons directly to the Astro frontend.
+*   **Gutenberg CSS:** The Astro layout automatically imports standard WordPress block styles so editor content renders correctly.
 
-- Used in production for many sites, making it stable, tested and up-to-date
-- Optimized for 100 concurrent users
-- Optimized to only use resources when there's traffic (by using PHP-FPM's ondemand PM)
-- Works with Amazon Cloudfront or CloudFlare as SSL terminator and CDN
-- Multi-platform, supporting AMD4, ARMv6, ARMv7, ARM64
-- Built on the lightweight Alpine Linux distribution
-- Small Docker image size (+/-90MB)
-- Uses PHP 8.5 for the best performance, low cpu usage & memory footprint
-- Can safely be updated without losing data
-- Fully configurable because wp-config.php uses the environment variables you can pass as an argument to the container
+## Getting Started
 
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-username/docker-wordpress-astro.git
+   cd docker-wordpress-astro
+   ```
 
-## Usage
+2. Start the containers using Docker Compose:
+   ```bash
+   docker compose up -d --build
+   ```
 
-### Versioning
+3. Access the environment:
+   *   **Astro Frontend:** [http://localhost:4321](http://localhost:4321)
+   *   **WordPress Admin:** [http://localhost:8123/wp-admin](http://localhost:8123/wp-admin)
 
-This image follows the **Debian versioning convention** for tagging: `<wordpress-version>-<container-revision>`
+## Default Credentials
 
-**Available tags:**
+On the first run, WordPress initializes the database with the following credentials (change these before using in production):
+*   **Username:** `admin`
+*   **Password:** `password`
 
-- `latest` - Latest stable release
-- `<major>.<minor>.<patch>-<revision>` - Full version (e.g., `6.8.1-1`, `6.8.1-2`)
-  - The first part (`6.8.1`) tracks the WordPress version included
-  - The revision number (`-1`, `-2`) indicates container updates (security patches, dependency updates, configuration changes)
-- `<major>.<minor>.<patch>` - Latest container revision for a WordPress version (e.g., `6.8.1` → `6.8.1-2`)
-- `<major>.<minor>` - Latest patch and revision (e.g., `6.8` → `6.8.1-2`)
-- `<major>` - Latest minor, patch and revision (e.g., `6` → `6.8.1-2`)
+## Project Structure
 
-**For production use**, pin to a specific full version tag (e.g., `trafex/wordpress:6.8.1-1`) to ensure reproducible deployments and controlled updates.
-
-### Running the Container
-
-See [docker-compose.yml](https://github.com/TrafeX/docker-wordpress/blob/master/docker-compose.yml) how to use it in your own environment.
-
-    docker-compose up
-
-Or
-
-    docker run -d -p 80:80 -v /local/folder:/var/www/wp-content \
-    -e "DB_HOST=db" \
-    -e "DB_NAME=wordpress" \
-    -e "DB_USER=wp" \
-    -e "DB_PASSWORD=secret" \
-    -e "FS_METHOD=direct" \
-    trafex/wordpress
-
-### WP-CLI
-
-This image includes [wp-cli](https://wp-cli.org/) which can be used like this:
-
-    docker exec <your container name> /usr/local/bin/wp --path=/usr/src/wordpress <your command>
-
-## Inspired by
-
-- https://hub.docker.com/_/wordpress/
-- https://codeable.io/wordpress-developers-intro-to-docker-part-two/
-- https://github.com/TrafeX/docker-php-nginx/
-- https://github.com/etopian/alpine-php-wordpress
+*   `docker-compose.yml`: Defines the Node.js frontend and WordPress backend services.
+*   `/frontend/`: The Astro source code. Edit `src/pages/` and `src/components/` to modify the UI.
+*   `/content/`: Contains the custom MU-Plugins and minimal theme used to strip WordPress frontend bloat.
+*   `/var/www/` *(Generated)*: The persistent volume storing your SQLite database file and media uploads.

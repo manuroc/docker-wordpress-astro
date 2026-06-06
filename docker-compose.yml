@@ -11,18 +11,19 @@ services:
       FS_METHOD: direct
       # For debugging only:
       # WP_DEBUG: "true"
-      # WP_DEBUG_DISPLAY: "true"
+      # WP_DEBUG_display: "true"
 
-  # nginx-proxy-manager:
-  #   image: jc21/nginx-proxy-manager:latest
-  #   restart: unless-stopped
-  #   ports:
-  #     - '80:80'
-  #     - '81:81'
-  #     - '443:443'
-  #   volumes:
-  #     - ./data:/data
-  #     - ./letsencrypt:/etc/letsencrypt
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "4321:4321"
+    environment:
+      - HOST=0.0.0.0
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
       
 volumes:
   site-data:

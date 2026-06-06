@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+export const prerender = false;
+
+const postId = Astro.url.searchParams.get('id');
+
+if (!postId) {
+  return Astro.redirect('/404');
+}
+
+const wpUrl = import.meta.env.PUBLIC_WPGRAPHQL_URL;
+const user = import.meta.env.WP_PREVIEW_USER;
+const pass = import.meta.env.WP_PREVIEW_PASSWORD;
+
+const authRes = await fetch(wpUrl, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    query: `
+      mutation Login {
+        login(input: { clientMutationId: "uniqueId", username: "${user}", password: "${pass}" }) {
+          authToken
+        }
+      }
+    `
+  })
+});
+const authData = await authRes.json();
+const token = authData?.data?.login?.authToken;
+
+if (!token) {
+  return new Response("Failed to authenticate. Check your .env credentials.", { status: 401 });
+}
+
+const res = await fetch(wpUrl, {
+  method: 'POST',
+  headers: { 
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}` 
+  },
+  body: JSON.stringify({
+    query: `
+      query GetPreview($id: ID!) {
+        post(id: $id, idType: DATABASE_ID, asPreview: true) { title content date }
+        page(id: $id, idType: DATABASE_ID, asPreview: true) { title content date }
+      }
+    `,
+    variables: { id: postId }
+  })
+});
+const { data } = await res.json();
+const node = data?.post || data?.page;
+
+if (!node) {
+  return new Response("Draft not found.", { status: 404 });
+}
+---
+
+<Layout title={`PREVIEW: ${node.title}`}>
+    <div style="background: #fef08a; color: #854d0e; padding: 10px; margin: -2.5rem -2.5rem 2rem -2.5rem; text-align: center; font-weight: bold; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+        LIVE PREVIEW MODE
+    </div>
+    <h1 style="font-size: 3rem; margin-bottom: 0.5rem; letter-spacing: -1px;">{node.title}</h1>
+    {node.date && <small style="color: #6b7280; font-weight: 500;">{new Date(node.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</small>}
+    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e5e7eb;" />
+    <article class="wp-content" style="font-size: 1.125rem; color: #374151;">
+        <div set:html={node.content} />
+    </article>
+</Layout>

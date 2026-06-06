@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const { slug } = Astro.params;
+const uri = slug ? `/${slug}/` : '/';
+
+const response = await fetch(import.meta.env.PUBLIC_WPGRAPHQL_URL, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    query: `
+      query GetNodeByUri($uri: String!) {
+        nodeByUri(uri: $uri) {
+          ... on Post { title content date }
+          ... on Page { title content date }
+        }
+      }
+    `,
+    variables: { uri }
+  })
+});
+
+const { data } = await response.json();
+const node = data?.nodeByUri;
+
+if (!node) {
+  return Astro.redirect('/404');
+}
+---
+
+<Layout title={node.title}>
+    <h1 style="font-size: 3rem; margin-bottom: 0.5rem; letter-spacing: -1px;">{node.title}</h1>
+    {node.date && <small style="color: #6b7280; font-weight: 500;">{new Date(node.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</small>}
+    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e5e7eb;" />
+    <article class="wp-content" style="font-size: 1.125rem; color: #374151;">
+        <div set:html={node.content} />
+    </article>
+</Layout>

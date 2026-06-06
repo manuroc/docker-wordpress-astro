@@ -14,8 +14,8 @@ LABEL org.opencontainers.image.source="https://github.com/TrafeX/docker-wordpres
 LABEL org.opencontainers.image.version="${VERSION}"
 LABEL org.opencontainers.image.revision="${VCS_REF}"
 LABEL org.opencontainers.image.vendor="TrafeX"
-LABEL org.opencontainers.image.title="WordPress with Nginx 1.28 & PHP-FPM 8.4"
-LABEL org.opencontainers.image.description="Lightweight WordPress container with Nginx 1.28 & PHP-FPM 8.4 based on Alpine Linux."
+LABEL org.opencontainers.image.title="WordPress with Nginx 1.28 & PHP-FPM 8.5"
+LABEL org.opencontainers.image.description="Lightweight WordPress container with Nginx 1.28 & PHP-FPM 8.5 based on Alpine Linux."
 
 # Install packages
 RUN apk --no-cache add \
@@ -92,19 +92,19 @@ RUN curl -o sqlite.zip -SL https://downloads.wordpress.org/plugin/sqlite-databas
   && chown -R nobody:nobody /usr/src/wordpress/wp-content/plugins/sqlite-database-integration \
   && chown nobody:nobody /usr/src/wordpress/wp-content/db.php
 
-# Add ATEC APCu Object Cache plugin
-RUN curl -o atec.zip -SL https://downloads.wordpress.org/plugin/atec-cache-apcu.2.3.75.zip \
-  && unzip atec.zip -d /usr/src/wordpress/wp-content/plugins \
-  && cp /usr/src/wordpress/wp-content/plugins/atec-cache-apcu/install/object-cache.php /usr/src/wordpress/wp-content/object-cache.php \
-  && rm atec.zip \
-  && chown -R nobody:nobody /usr/src/wordpress/wp-content/plugins/atec-cache-apcu \
-  && chown nobody:nobody /usr/src/wordpress/wp-content/object-cache.php
-  
+
 # Add WPGraphQL plugin
 RUN curl -o wpgraphql.zip -SL https://downloads.wordpress.org/plugin/wp-graphql.2.15.0.zip \
   && unzip wpgraphql.zip -d /usr/src/wordpress/wp-content/plugins \
   && rm wpgraphql.zip \
   && chown -R nobody:nobody /usr/src/wordpress/wp-content/plugins/wp-graphql
+
+# Add WPGraphQL JWT Authentication plugin
+RUN curl -o jwt.zip -SL https://github.com/wp-graphql/wp-graphql-jwt-authentication/archive/refs/heads/master.zip \
+  && unzip jwt.zip -d /usr/src/wordpress/wp-content/plugins \
+  && mv /usr/src/wordpress/wp-content/plugins/wp-graphql-jwt-authentication-master /usr/src/wordpress/wp-content/plugins/wp-graphql-jwt-authentication \
+  && rm jwt.zip \
+  && chown -R nobody:nobody /usr/src/wordpress/wp-content/plugins/wp-graphql-jwt-authentication
 
 # Remove default bloat and unnecessary core files
 RUN rm -rf /usr/src/wordpress/wp-content/themes/twentytwenty* \
@@ -120,6 +120,7 @@ RUN mkdir -p /usr/src/wordpress/wp-content/mu-plugins
 COPY --chown=nobody:nobody content/themes/headless /usr/src/wordpress/wp-content/themes/headless
 COPY --chown=nobody:nobody content/mu-plugins/debloat.php /usr/src/wordpress/wp-content/mu-plugins/debloat.php
 COPY --chown=nobody:nobody content/mu-plugins/force-wpgraphql.php /usr/src/wordpress/wp-content/mu-plugins/force-wpgraphql.php
+COPY --chown=nobody:nobody content/mu-plugins/headless-routing.php /usr/src/wordpress/wp-content/mu-plugins/headless-routing.php
   
 # Add WP CLI
 ENV WP_CLI_CONFIG_PATH=/usr/src/wordpress/wp-cli.yml
