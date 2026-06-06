@@ -91,15 +91,12 @@ RUN curl -o sqlite.zip -SL https://downloads.wordpress.org/plugin/sqlite-databas
   && chown -R nobody:nobody /usr/src/wordpress/wp-content/plugins/sqlite-database-integration \
   && chown nobody:nobody /usr/src/wordpress/wp-content/db.php
 
-# Add SQLite Permanent object cache plugin
-RUN curl -o sqlite-cache.tar.gz -SL https://github.com/OllieJones/sqlite-object-cache/archive/refs/tags/1.6.3.tar.gz \
-  && tar -xzf sqlite-cache.tar.gz -C /usr/src/wordpress/wp-content/plugins \
-  && mv /usr/src/wordpress/wp-content/plugins/sqlite-object-cache-1.6.3 /usr/src/wordpress/wp-content/plugins/sqlite-object-cache \
-  && cp /usr/src/wordpress/wp-content/plugins/sqlite-object-cache/assets/drop-in/object-cache.php /usr/src/wordpress/wp-content/object-cache.php \
-  && rm -rf /usr/src/wordpress/wp-content/plugins/sqlite-object-cache/.github \
-  && rm -rf /usr/src/wordpress/wp-content/plugins/sqlite-object-cache/.wordpress-org \
-  && rm sqlite-cache.tar.gz \
-  && chown -R nobody:nobody /usr/src/wordpress/wp-content/plugins/sqlite-object-cache \
+# Add ATEC APCu Object Cache plugin
+RUN curl -o atec.zip -SL https://downloads.wordpress.org/plugin/atec-cache-apcu.2.3.75.zip \
+  && unzip atec.zip -d /usr/src/wordpress/wp-content/plugins \
+  && cp /usr/src/wordpress/wp-content/plugins/atec-cache-apcu/install/object-cache.php /usr/src/wordpress/wp-content/object-cache.php \
+  && rm atec.zip \
+  && chown -R nobody:nobody /usr/src/wordpress/wp-content/plugins/atec-cache-apcu \
   && chown nobody:nobody /usr/src/wordpress/wp-content/object-cache.php
   
 # Add WPGraphQL plugin
